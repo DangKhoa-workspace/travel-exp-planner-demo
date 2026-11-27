@@ -244,8 +244,17 @@ def activities_v2_service(body):
             n1_results = embed_batch(n1_inputs)
             for a, r in zip(n5_acts, n1_results):
                 v = r.get("vectors") or {}
-                a["vectors"] = {"text": v.get("text"), "aug_tags": v.get("aug_tags")}
+                a["vectors"] = {"text": v.get("text"), "aug_tags": v.get("aug_tags"), "tag": v.get("aug_tags")}
             validated_n5 = [N3ActivityItem.model_validate(a).model_dump() for a in n5_acts]
+            try:
+                from backend.n3_database.db_manager import save_activities_batch
+                for item in validated_n5:
+                    if item.get("vectors") and "aug_tags" in item["vectors"] and "tag" not in item["vectors"]:
+                        item["vectors"]["tag"] = item["vectors"]["aug_tags"]
+                save_activities_batch("osm", validated_n5)
+                logger.info("activities_v2: auto-cached %d N5 activities into Neon DB for loc=%s", len(validated_n5), loc_id)
+            except Exception as cache_err:
+                logger.warning("activities_v2: failed to auto-cache N5 activities to DB: %s", cache_err)
             db_acts = db_acts + validated_n5
             fallback_used = True
             fallback_n5_count = len(n5_acts)

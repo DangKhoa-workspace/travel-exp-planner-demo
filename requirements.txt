@@ -1,9 +1,11 @@
-# --- Project Global ---
+# --- Project Global (Lightweight Cloud Deploy) ---
 numpy>=1.24.0
 python-dotenv
 pydantic>=2.0.0
 requests
 Pillow
+itsdangerous
+werkzeug
 
 # --- Module Recursive Imports ---
 -r backend/modules/n1_embedding/requirements.txt
@@ -13,5 +15,4 @@ Pillow
 -r backend/modules/n6_activity_ranking/requirements.txt
 -r backend/n3_database/requirements.txt
 -r backend/n8_orchestrator/requirements.txt
--r frontend/n7_legacy_streamlit_ui/requirements.txt
 -r backend/modules/n17_feedback_processing/requirements.txt

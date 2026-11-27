@@ -53,12 +53,25 @@ def _get_connection():
         raise psycopg2.OperationalError("Circuit Breaker is OPEN: database is temporarily unreachable.")
 
     max_retries = 3
-    delay = 0.5
+    delay = 1.0
     for attempt in range(1, max_retries + 1):
         try:
-            conn = psycopg2.connect(PG_URI, cursor_factory=RealDictCursor)
+            conn = psycopg2.connect(
+                PG_URI,
+                cursor_factory=RealDictCursor,
+                connect_timeout=15,
+                keepalives=1,
+                keepalives_idle=30,
+                keepalives_interval=10,
+                keepalives_count=5,
+            )
             conn.autocommit = True
-            register_vector(conn)
+            try:
+                register_vector(conn)
+            except psycopg2.ProgrammingError:
+                with conn.cursor() as cur:
+                    cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+                register_vector(conn)
             _DB_CIRCUIT_BREAKER.record_success()
             return conn
         except Exception as e:
@@ -124,8 +137,13 @@ def get_db_fingerprint() -> str:
 
 def _format_vectors(row: Dict[str, Any]) -> Dict[str, Any]:
     def to_list(v):
-        if v is None: return None
-        return v.tolist() if hasattr(v, "tolist") else list(v)
+        if v is None:
+            return None
+        if hasattr(v, "to_list"):
+            return v.to_list()
+        if hasattr(v, "tolist"):
+            return v.tolist()
+        return list(v)
 
     return {
         "text": to_list(row.get("text")),
@@ -374,7 +392,11 @@ def _format_act_vectors(row: Dict[str, Any]) -> Dict[str, Any]:
     def to_list(v):
         if v is None:
             return None
-        return v.tolist() if hasattr(v, "tolist") else list(v)
+        if hasattr(v, "to_list"):
+            return v.to_list()
+        if hasattr(v, "tolist"):
+            return v.tolist()
+        return list(v)
     return {"text": to_list(row.get("vec_text")), "tag": to_list(row.get("vec_tag"))}
 
 

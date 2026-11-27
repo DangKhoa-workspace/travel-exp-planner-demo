@@ -1,21 +1,3 @@
-﻿# --- Model Execution ---
-sentence-transformers
-torch
-torchvision
-transformers
-accelerate
-
-# --- Tokenization (Required for BGE-M3 / multilingual models) ---
-sentencepiece
-protobuf
-
-# --- HuggingFace / Model Hub ---
-huggingface-hub
-hf-xet
-hf_transfer
-
-# --- Safety / Serialization ---
-safetensors
-
-# --- Performance (optional but useful for large embedding batches) ---
-faiss-cpu
+﻿# --- Cloudflare Workers AI Embedding (Lightweight HTTP Client) ---
+numpy>=1.24.0
+requests

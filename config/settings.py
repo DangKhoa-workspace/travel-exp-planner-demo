@@ -24,14 +24,19 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 XAI_API_KEY = os.getenv("XAI_API_KEY")
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "")
 
+# Cloudflare Workers AI (N1 Embedding)
+CF_ACCOUNT_ID = os.getenv("CF_ACCOUNT_ID", "").strip()
+CF_API_TOKEN = os.getenv("CF_API_TOKEN", "").strip()
+CF_WORKER_URL = os.getenv("CF_WORKER_URL", "").strip()
+
 # ====================== LLM MODELS ======================
 # Embedding Models
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "BAAI/bge-m3")
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "@cf/baai/bge-m3")
 
 # Groq Models
-GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "llama-3.1-8b-instant")
+GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "openai/gpt-oss-20b")
 GROQ_VISION_MODEL = os.getenv(
-    "GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"
+    "GROQ_VISION_MODEL", "qwen/qwen3.8-27b"
 )
 GROQ_API_URL = os.getenv(
     "GROQ_API_URL", "https://api.groq.com/openai/v1/chat/completions"
@@ -46,19 +51,20 @@ GEMINI_API_BASE = os.getenv(
 # Groq Model Registry
 GROQ_MODELS = {
     "gpt_120b": os.getenv("GROQ_GPT_120B", "openai/gpt-oss-120b"),
-    "groq_70b": os.getenv("GROQ_70B_MODEL", "llama-3.3-70b-versatile"),
-    "qwen_32b": os.getenv("GROQ_QWEN_32B", "qwen/qwen3-32b"),
-    "groq_8b": os.getenv("GROQ_8B_MODEL", "llama-3.1-8b-instant"),
+    "qwen_27b": os.getenv("GROQ_QWEN_27B", "qwen/qwen3.8-27b"),
     "gpt_20b": os.getenv("GROQ_GPT_20B", "openai/gpt-oss-20b"),
+    "groq_70b": os.getenv("GROQ_70B_MODEL", "openai/gpt-oss-120b"),
+    "qwen_32b": os.getenv("GROQ_QWEN_32B", "qwen/qwen3.8-27b"),
+    "groq_8b": os.getenv("GROQ_8B_MODEL", "openai/gpt-oss-20b"),
     "gpt_safeguard": os.getenv("GROQ_GPT_SAFEGUARD", "openai/gpt-oss-safeguard-20b"),
     "groq_scout": os.getenv(
-        "GROQ_SCOUT_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"
+        "GROQ_SCOUT_MODEL", "qwen/qwen3.8-27b"
     ),
 }
 
 # ====================== LLM CHAIN & BEHAVIOR ======================
 LLM_CHAIN = os.getenv(
-    "LLM_CHAIN", "groq_70b,qwen_32b,groq_8b,groq_scout"
+    "LLM_CHAIN", "gpt_120b,qwen_27b,gpt_20b"
 )
 
 # Activity Generation (N5)
@@ -76,7 +82,7 @@ PG_URI = os.getenv("PG_URI")
 
 # ====================== API SERVER (N8) ======================
 API_HOST = os.getenv("API_HOST", "0.0.0.0")
-API_PORT = int(os.getenv("API_PORT", "5000"))
+API_PORT = int(os.getenv("PORT", os.getenv("API_PORT", "5000")))
 API_DEBUG = os.getenv("API_DEBUG", "False").lower() in ("true", "1", "yes")
 
 PROTECTED_ROUTES = {"/recommend", "/activities", "/locations"}
